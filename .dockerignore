@@ -1,0 +1,26 @@
+.git
+.github
+.gitignore
+.idea
+.vscode
+.DS_Store
+README.md
+
+# Don't bake local dev artifacts into prod image
+src/vendor
+src/node_modules
+src/.env
+src/.env.backup
+src/storage/logs/*
+src/storage/framework/cache/*
+src/storage/framework/sessions/*
+src/storage/framework/views/*
+src/storage/framework/testing/*
+src/bootstrap/cache/*.php
+src/public/build
+src/public/hot
+src/public/storage
+
+# CI artifacts
+coverage
+.phpunit.result.cache

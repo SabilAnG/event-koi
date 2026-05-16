@@ -1,0 +1,94 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "title": "Koi Show — Overview",
+  "tags": ["koi-show"],
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-24h", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Users",
+      "targets": [{"expr": "koi_users_total", "refId": "A"}],
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Total Invoices Paid",
+      "targets": [{"expr": "koi_invoices_paid_total", "refId": "A"}],
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Revenue Paid (IDR)",
+      "fieldConfig": {"defaults": {"unit": "currencyIDR"}},
+      "targets": [{"expr": "koi_invoices_paid_amount_idr", "refId": "A"}],
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Payments Today",
+      "targets": [{"expr": "koi_payments_today_total", "refId": "A"}],
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Today Revenue (IDR)",
+      "fieldConfig": {"defaults": {"unit": "currencyIDR"}},
+      "targets": [{"expr": "koi_payments_today_amount_idr", "refId": "A"}],
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "DB Up",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"options": {"0": {"text": "DOWN", "color": "red"}}, "type": "value"},
+            {"options": {"1": {"text": "UP",   "color": "green"}}, "type": "value"}
+          ]
+        }
+      },
+      "targets": [{"expr": "koi_db_up", "refId": "A"}],
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 4}
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Scores Recorded (last hour gauge)",
+      "targets": [{"expr": "koi_scores_recent_total", "refId": "A"}],
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8}
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Registrations by Status",
+      "targets": [{"expr": "koi_registrations_total", "refId": "A", "legendFormat": "{{status}}"}],
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8}
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Events by Status",
+      "targets": [{"expr": "koi_events_total", "refId": "A", "legendFormat": "{{status}}"}],
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8}
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Revenue Today (IDR) over Time",
+      "fieldConfig": {"defaults": {"unit": "currencyIDR"}},
+      "targets": [{"expr": "koi_payments_today_amount_idr", "refId": "A"}],
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8}
+    }
+  ]
+}

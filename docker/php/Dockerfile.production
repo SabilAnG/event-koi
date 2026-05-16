@@ -1,0 +1,67 @@
+# syntax=docker/dockerfile:1.7
+
+# ---------- Stage 1: composer deps ----------
+FROM composer:2 AS vendor
+
+WORKDIR /app
+COPY src/composer.json src/composer.lock ./
+RUN composer install \
+        --no-dev \
+        --prefer-dist \
+        --no-scripts \
+        --no-autoloader \
+        --no-progress \
+        --no-interaction
+
+
+# ---------- Stage 2: frontend build ----------
+FROM node:20-alpine AS frontend
+
+WORKDIR /app
+COPY src/package.json src/package-lock.json* ./
+RUN npm ci --include=dev || npm install
+COPY src/ ./
+RUN npm run build
+
+
+# ---------- Stage 3: php runtime ----------
+FROM php:8.3-fpm-alpine AS runtime
+
+RUN apk add --no-cache \
+        bash git curl zip unzip icu-dev oniguruma-dev libxml2-dev libpng-dev \
+        libzip-dev freetype-dev libjpeg-turbo-dev autoconf gcc g++ make \
+        mysql-client tzdata \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+        pdo_mysql mbstring exif pcntl bcmath gd intl zip opcache \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && cp /usr/share/zoneinfo/Asia/Jakarta /etc/localtime \
+    && echo "Asia/Jakarta" > /etc/timezone \
+    && apk del autoconf gcc g++ make
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www
+
+# Optimize OPcache for production
+COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
+
+# App source
+COPY src/ /var/www/
+COPY --from=vendor /app/vendor /var/www/vendor
+COPY --from=frontend /app/public/build /var/www/public/build
+
+RUN composer dump-autoload --optimize --classmap-authoritative \
+    && php artisan storage:link || true \
+    && php artisan route:cache || true \
+    && php artisan view:cache || true \
+    && php artisan event:cache || true \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+USER www-data
+
+EXPOSE 9000
+
+CMD ["php-fpm"]
